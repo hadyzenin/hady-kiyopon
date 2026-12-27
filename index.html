@@ -89,12 +89,11 @@
 
   <footer>
     Link game hanya didapat dari Kiyopon
-    <div class="copyright">© <span id="tahun"></span> <b>Hady Zen'in</b> • Nebula Dynamics Team</div>
+    <div class="copyright">© </span> <b>Hady Zen'in</b> • Nebula Dynamics</div>
   </footer>
 </div>
 
 <script>
-  document.getElementById("tahun").textContent = new Date().getFullYear()
   if (location.search) {
     document.querySelectorAll(".card").forEach(a => a.href += location.search)
   }
