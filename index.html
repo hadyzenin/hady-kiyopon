@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Kiyopon Chess - hady</title>
+<style>
+    * { box-sizing: border-box; font-family: sans-serif; -webkit-tap-highlight-color: transparent; }
+  body { margin: 0; min-height: 100vh; background: #0a0a0a; color: #f9fafb; display: flex; justify-content: center; padding: 20px 16px; }
+  .wrap { width: 100%; max-width: 440px; }
+  .atas { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 16px; }
+  h1 { margin: 0; font-size: 28px; }
+  .skorbox { text-align: right; }
+  .skorbox small { color: #9ca3af; display: block; }
+  .skorbox b { font-size: 28px; }
+  #papan { display: grid; grid-template-columns: repeat(8, 1fr); border-radius: 12px; overflow: hidden; }
+  .sel { aspect-ratio: 1; display: flex; align-items: center; justify-content: center; font-size: clamp(26px, 9vw, 40px); cursor: pointer; position: relative; user-select: none; }
+  .terang { background: #e8edf9; }
+  .gelap { background: #7c8db5; }
+  .pilih { outline: 3px solid #eab308; outline-offset: -3px; }
+  .tujuan::after { content: ""; position: absolute; width: 28%; height: 28%; border-radius: 50%; background: rgba(0,0,0,0.35); }
+  .putih { color: #fff; text-shadow: 0 0 3px #000, 0 2px 2px rgba(0,0,0,0.6); }
+  .hitam { color: #111; text-shadow: 0 0 2px rgba(255,255,255,0.4); }
+  #status { text-align: center; color: #9ca3af; margin: 16px 0; min-height: 22px; font-size: 14px; }
+  #nyerah { width: 100%; padding: 16px; border: 1px solid #7f1d1d; border-radius: 12px; background: #450a0a; color: #fff; font-size: 16px; font-weight: bold; cursor: pointer; }
+  #nyerah:disabled { opacity: 0.4; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="atas">
+    <h1>Kiyopon Chess</h1>
+    <div class="skorbox"><small>Score</small><b id="skor">0</b></div>
+  </div>
+  <div id="papan"></div>
+  <div id="status">Memeriksa link...</div>
+  <button id="nyerah" disabled>Surrender</button>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
+<script>
+const FB = "https://hady-c34e8-default-rtdb.asia-southeast1.firebasedatabase.app"
+const token = new URLSearchParams(location.search).get("token")
+
+const game = new Chess()
+const simbol = { k: "♚", q: "♛", r: "♜", b: "♝", n: "♞", p: "♟" }
+const nilai = { p: 100, n: 320, b: 330, r: 500, q: 900, k: 20000 }
+let skor = 0, selesai = false, bolehMain = false, terpilih = null, tujuanSah = []
+
+const el = id => document.getElementById(id)
+
+function gambar() {
+  const posisi = game.board()
+  let html = ""
+  for (let r = 0; r < 8; r++) {
+    for (let c = 0; c < 8; c++) {
+      const kotak = "abcdefgh"[c] + (8 - r)
+      const bidak = posisi[r][c]
+      const kelas = [
+        "sel",
+        (r + c) % 2 === 0 ? "terang" : "gelap",
+        terpilih === kotak ? "pilih" : "",
+        tujuanSah.includes(kotak) ? "tujuan" : ""
+      ].join(" ")
+      const isi = bidak ? `<span class="${bidak.color === "w" ? "putih" : "hitam"}">${simbol[bidak.type]}</span>` : ""
+      html += `<div class="${kelas}" data-kotak="${kotak}">${isi}</div>`
+    }
+  }
+  el("papan").innerHTML = html
+  el("skor").textContent = skor
+  document.querySelectorAll(".sel").forEach(s => s.onclick = () => klik(s.dataset.kotak))
+}
+
+function klik(kotak) {
+  if (!bolehMain || selesai || game.turn() !== "w") return
+
+  if (terpilih && tujuanSah.includes(kotak)) {
+    const langkah = game.move({ from: terpilih, to: kotak, promotion: "q" })
+    terpilih = null
+    tujuanSah = []
+    if (langkah.captured) skor += nilai[langkah.captured] / 10
+    if (langkah.promotion) skor += 50
+    gambar()
+    if (cekSelesai()) return
+    el("status").textContent = "Bot lagi mikir..."
+    setTimeout(jalanBot, 300)
+    return
+  }
+
+  const bidak = game.get(kotak)
+  if (bidak && bidak.color === "w") {
+    terpilih = kotak
+    tujuanSah = game.moves({ square: kotak, verbose: true }).map(m => m.to)
+  } else {
+    terpilih = null
+    tujuanSah = []
+  }
+  gambar()
+}
+
+function evaluasi() {
+  let total = 0
+  for (const baris of game.board()) {
+    for (const bidak of baris) {
+      if (!bidak) continue
+      total += bidak.color === "b" ? nilai[bidak.type] : -nilai[bidak.type]
+    }
+  }
+  return total
+}
+
+function minimax(kedalaman, alpha, beta) {
+  if (kedalaman === 0 || game.game_over()) {
+    if (game.in_checkmate()) return game.turn() === "b" ? -99999 : 99999
+    if (game.in_draw() || game.in_stalemate()) return 0
+    return evaluasi()
+  }
+  const langkah = game.moves({ verbose: true })
+    .sort((a, b) => (b.captured ? nilai[b.captured] : 0) - (a.captured ? nilai[a.captured] : 0))
+
+  if (game.turn() === "b") {
+    let terbaik = -Infinity
+    for (const m of langkah) {
+      game.move(m)
+      terbaik = Math.max(terbaik, minimax(kedalaman - 1, alpha, beta))
+      game.undo()
+      alpha = Math.max(alpha, terbaik)
+      if (beta <= alpha) break
+    }
+    return terbaik
+  } else {
+    let terbaik = Infinity
+    for (const m of langkah) {
+      game.move(m)
+      terbaik = Math.min(terbaik, minimax(kedalaman - 1, alpha, beta))
+      game.undo()
+      beta = Math.min(beta, terbaik)
+      if (beta <= alpha) break
+    }
+    return terbaik
+  }
+}
+
+function jalanBot() {
+  if (selesai) return
+  const langkah = game.moves({ verbose: true })
+    .sort((a, b) => (b.captured ? nilai[b.captured] : 0) - (a.captured ? nilai[a.captured] : 0))
+  let terbaik = -Infinity, pilihan = langkah[0]
+  for (const m of langkah) {
+    game.move(m)
+    const nilaiLangkah = minimax(2, -Infinity, Infinity)
+    game.undo()
+    if (nilaiLangkah > terbaik) {
+      terbaik = nilaiLangkah
+      pilihan = m
+    }
+  }
+  game.move(pilihan)
+  gambar()
+  if (cekSelesai()) return
+  el("status").textContent = game.in_check() ? "Skak! Giliran kamu." : "Giliran kamu."
+}
+
+function cekSelesai() {
+  if (game.in_checkmate()) {
+    if (game.turn() === "b") {
+      skor += 1000
+      akhir("Skakmat, kamu menang! +1000")
+    } else {
+      akhir("Skakmat, bot menang.")
+    }
+    return true
+  }
+  if (game.in_draw() || game.in_stalemate() || game.in_threefold_repetition()) {
+    skor += 300
+    akhir("Seri! +300")
+    return true
+  }
+  return false
+}
+
+async function akhir(pesan) {
+  if (selesai) return
+  selesai = true
+  el("nyerah").disabled = true
+  gambar()
+  el("status").textContent = `${pesan} Skor akhir ${skor}.`
+  try {
+    await fetch(`${FB}/chess/claims.json`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token, skor })
+    })
+  } catch {}
+  history.replaceState(null, "", location.pathname)
+  el("status").textContent = `${pesan} Skor akhir ${skor}.`
+}
+
+el("nyerah").onclick = () => akhir("Kamu menyerah.")
+
+async function cekToken() {
+  gambar()
+  if (!token) return el("status").textContent = "Link tidak valid, minta link baru di bot."
+  try {
+    const data = await fetch(`${FB}/chess/tokens/${token}.json`).then(r => r.json())
+    if (!data) return el("status").textContent = "Link sudah di pakai."
+    if (Date.now() > data.exp) return el("status").textContent = "Link sudah expired, minta link baru di bot."
+    if (data.used) return el("status").textContent = "Link ini sudah dipakai player lain."
+
+    await fetch(`${FB}/chess/tokens/${token}.json`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ used: true })
+    })
+
+    bolehMain = true
+    el("nyerah").disabled = false
+    el("status").textContent = "Kamu putih, jalan duluan."
+  } catch {
+    el("status").textContent = "Gagal terhubung, coba lagi nanti."
+  }
+}
+
+cekToken()
+</script>
+</body>
+</html>
