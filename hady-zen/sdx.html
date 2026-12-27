@@ -77,13 +77,15 @@
     <div class="skorbox"><small>Skor</small><b id="skor">0</b></div>
   </div>
   <div id="papan">
-    <div class="latar"><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div><div></div></div>
+    <div class="latar"></div>
   </div>
   <div id="status">Memeriksa link...</div>
   <button id="nyerah" disabled>Surrender</button>
 </div>
 
 <script>
+document.querySelector(".latar").innerHTML = "<div></div>".repeat(16)
+
 let FB = "https://hady-c34e8-default-rtdb.asia-southeast1.firebasedatabase.app"
 const token = new URLSearchParams(location.search).get("token")
 const MINUS_PERSEN = 0.05
