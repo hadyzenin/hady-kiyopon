@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kiyopon Rps - hady</title>
+<style>
+    * { box-sizing: border-box; font-family: sans-serif; }
+  body { margin: 0; min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #111827; color: #f9fafb; padding: 16px; }
+  .card { width: 100%; max-width: 420px; background: #1f2937; border-radius: 16px; padding: 24px; text-align: center; }
+  h1 { margin: 0 0 8px; font-size: 24px; }
+  .skor { font-size: 15px; color: #9ca3af; margin-bottom: 16px; }
+  .arena { display: flex; justify-content: space-around; font-size: 64px; margin: 16px 0; }
+  .arena small { display: block; font-size: 13px; color: #9ca3af; margin-top: 4px; }
+  #status { min-height: 24px; font-weight: bold; margin: 12px 0; }
+  .pilihan { display: flex; gap: 12px; justify-content: center; }
+  button { font-size: 40px; padding: 14px 20px; border: none; border-radius: 14px; background: #374151; cursor: pointer; }
+  button:active { transform: scale(0.95); }
+  button:disabled { opacity: 0.4; cursor: not-allowed; }
+</style>
+</head>
+<body>
+<div class="card">
+  <h1>Kiyopon Rps</h1>
+  <div class="skor">Skor: <b id="skor">0</b> • Menang: <b id="menang">0</b> • Seri: <b id="seri">0</b></div>
+  <div class="arena">
+    <div><span id="tanganKamu">❔</span><small>Kamu</small></div>
+    <div><span id="tanganBot">❔</span><small>Kiyopon</small></div>
+  </div>
+  <div id="status">Memeriksa link...</div>
+  <div class="pilihan">
+    <button data-pilih="batu" disabled>✊</button>
+    <button data-pilih="kertas" disabled>✋</button>
+    <button data-pilih="gunting" disabled>✌️</button>
+  </div>
+</div>
+
+<script>
+const FB = new URLSearchParams(location.search).get("fb")?.replace(/\/$/, "")
+const token = new URLSearchParams(location.search).get("token")
+
+const emoji = { batu: "✊", kertas: "✋", gunting: "✌️" }
+const kalahDari = { batu: "kertas", kertas: "gunting", gunting: "batu" }
+let skor = 0, menang = 0, seri = 0, selesai = false
+
+const el = id => document.getElementById(id)
+const tombol = document.querySelectorAll("button[data-pilih]")
+
+function tutup(pesan) {
+  selesai = true
+  tombol.forEach(b => b.disabled = true)
+  el("status").textContent = pesan
+}
+
+async function cekToken() {
+  if (!token) return tutup("Link tidak valid, minta link baru di bot.")
+  try {
+    const data = await fetch(`${FB}/rps/tokens/${token}.json`).then(r => r.json())
+    if (!data) return tutup("Link sudah di pakai.")
+    if (Date.now() > data.exp) return tutup("Link sudah expired, minta link baru di bot.")
+    if (data.used) return tutup("Link ini sudah dipakai player lain.")
+
+    await fetch(`${FB}/rps/tokens/${token}.json`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ used: true })
+    })
+
+    tombol.forEach(b => b.disabled = false)
+    el("status").textContent = "Pilih."
+  } catch {
+    tutup("Gagal terhubung, coba lagi nanti.")
+  }
+}
+
+async function kirimSkor() {
+  try {
+    await fetch(`${FB}/rps/claims.json`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token, skor })
+    })
+  } catch {}
+}
+
+tombol.forEach(b => b.onclick = async () => {
+  if (selesai) return
+  const kamu = b.dataset.pilih
+  const bot = ["batu", "kertas", "gunting"][Math.floor(Math.random() * 3)]
+  el("tanganKamu").textContent = emoji[kamu]
+  el("tanganBot").textContent = emoji[bot]
+
+  if (kamu === bot) {
+    seri++
+    skor += 25
+    el("status").textContent = "Seri! Lanjut..."
+  } else if (kalahDari[bot] === kamu) {
+    menang++
+    skor += 100
+    el("status").textContent = "Menang! Lanjut..."
+  } else {
+    el("skor").textContent = skor
+    el("menang").textContent = menang
+    el("seri").textContent = seri
+    tutup(`Kalah! Game selesai. Skor akhir ${skor}.`)
+    await kirimSkor()
+    history.replaceState(null, "", location.pathname)
+    el("status").textContent = `Kalah! Skor akhir ${skor}.`
+    return
+  }
+
+  el("skor").textContent = skor
+  el("menang").textContent = menang
+  el("seri").textContent = seri
+})
+
+cekToken()
+</script>
+</body>
+</html>
