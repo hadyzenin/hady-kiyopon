@@ -1,7 +1,7 @@
 {
   "rewrites": [
-    { "source": "/rps", "destination": "/index.html" },
-    { "source": "/sdx", "destination": "/index.html" },
-    { "source": "/chess", "destination": "/index.html" }
+    { "source": "/rps", "destination": "/rps.html" },
+    { "source": "/sdx", "destination": "/sdx.html" },
+    { "source": "/chess", "destination": "/chess.html" }
   ]
 }
