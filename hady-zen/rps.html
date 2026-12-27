@@ -36,7 +36,8 @@
 </div>
 
 <script>
-const FB = new URLSearchParams(location.search).get("fb")?.replace(/\/$/, "")
+const { firebase } = await fetch("/hady.json").then(r => r.json())
+const FB = firebase.replace(/\/$/, "")
 const token = new URLSearchParams(location.search).get("token")
 
 const emoji = { batu: "✊", kertas: "✋", gunting: "✌️" }
