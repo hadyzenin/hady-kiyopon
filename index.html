@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Mini Game Kiyopon - hady</title>
+<style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #111; }
+  iframe { width: 100%; height: 100%; border: 0; display: block; }
+  .error {
+    color: white;
+    font-family: sans-serif;
+    text-align: center;
+    padding-top: 40vh;
+  }
+</style>
+</head>
+<body>
+
+<script>
+const game = location.pathname.replaceAll("/", "").toLowerCase()
+const games = ["rps", "sdx", "chess"]
+
+if (!games.includes(game)) {
+  document.body.innerHTML = `
+    <div class="error">
+      <h2>Mini Game</h2>
+      <p>Pilih game dari kiyopon ya.</p>
+    </div>
+  `
+} else {
+  const frame = document.createElement("iframe")
+  frame.src = `/hady-zen/${game}.html${location.search}`
+  document.body.appendChild(frame)
+}
+</script>
+
+</body>
+</html>
