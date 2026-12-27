@@ -44,7 +44,11 @@
     display:inline-block; margin-top:16px; padding:5px 12px; font-size:12px;
     border-radius:999px; background:rgba(167,139,250,.18); color:#c4b5fd;
   }
-  footer { text-align:center; color:#5c5c70; font-size:13px; margin-top:clamp(26px,6vw,36px); }
+  footer { text-align:center; color:#5c5c70; font-size:13px; margin-top:clamp(26px,6vw,36px); line-height:1.7; }
+  .copyright b {
+    background:linear-gradient(90deg,#a78bfa,#f472b6);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
 
   @media (max-width:480px) {
     .grid { grid-template-columns:1fr; }
@@ -83,10 +87,14 @@
     </a>
   </div>
 
-  <footer>Link game hanya didapat dari Kiyopon</footer>
+  <footer>
+    Link game hanya didapat dari Kiyopon
+    <div class="copyright">© <span id="tahun"></span> <b>Hady Zen'in</b> • Nebula Dynamics Team</div>
+  </footer>
 </div>
 
 <script>
+  document.getElementById("tahun").textContent = new Date().getFullYear()
   if (location.search) {
     document.querySelectorAll(".card").forEach(a => a.href += location.search)
   }
