@@ -39,7 +39,7 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.10.3/chess.min.js"></script>
 <script>
-const FB = "https://hady-c34e8-default-rtdb.asia-southeast1.firebasedatabase.app"
+const FB = new URLSearchParams(location.search).get("fb")?.replace(/\/$/, "")
 const token = new URLSearchParams(location.search).get("token")
 
 const game = new Chess()
