@@ -36,8 +36,7 @@
 </div>
 
 <script>
-const { firebase } = await fetch("/hady.json").then(r => r.json())
-const FB = firebase.replace(/\/$/, "")
+const FB = "https://hady-c34e8-default-rtdb.asia-southeast1.firebasedatabase.app"
 const token = new URLSearchParams(location.search).get("token")
 
 const emoji = { batu: "✊", kertas: "✋", gunting: "✌️" }
