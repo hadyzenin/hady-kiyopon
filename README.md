@@ -46,12 +46,10 @@ Player main sampai selesai
         ↓
 Skor dikirim ke Firebase sebagai claim
         ↓
-Kiyopon menukar skor jadi yen + exp
+Kiyopon menukar skor jadi yen dan exp
 ```
 <div align="center">
 
-© **Hady Zen'in** • Nebula Dynamics Team
-
-*Link game hanya didapat dari Kiyopon*
+© **Hady Zen'in** • Nebula Dynamics
 
 </div>
