@@ -5,11 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>Kiyopon Chess - hady</title>
 <style>
-       * {
+    * {
     -webkit-user-select:none;
     user-select:none;
     -webkit-touch-callout:none;
-       }
+  }
     * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',sans-serif; -webkit-tap-highlight-color:transparent; }
   html { -webkit-text-size-adjust:100%; }
   body {
@@ -43,14 +43,14 @@
   }
   .sel {
     aspect-ratio:1; display:flex; align-items:center; justify-content:center;
-    font-size:clamp(26px,9vw,42px); cursor:pointer; position:relative; user-select:none;
+    font-size:clamp(26px,9vw,42px); cursor:pointer; position:relative;
   }
-  .terang { background:#ddd6fe; }
-  .gelap { background:#7c3aed; }
+  .terang { background:#9d8fc7; }
+  .gelap { background:#4c2a85; }
   .pilih { outline:3px solid #fbbf24; outline-offset:-3px; }
   .tujuan::after {
     content:""; position:absolute; width:28%; height:28%; border-radius:50%;
-    background:rgba(11,11,20,.35); animation:muncul .18s ease;
+    background:rgba(11,11,20,.45); animation:muncul .18s ease;
   }
   .adaBidak.tujuan::after {
     width:88%; height:88%; background:transparent;
@@ -289,10 +289,10 @@ async function cekToken() {
 }
 
 cekToken()
-  document.addEventListener("copy", e => e.preventDefault())
-  document.addEventListener("contextmenu", e => e.preventDefault())
-  document.addEventListener("selectstart", e => e.preventDefault())
-  document.addEventListener("dragstart", e => e.preventDefault())
+document.addEventListener("copy", e => e.preventDefault())
+document.addEventListener("contextmenu", e => e.preventDefault())
+document.addEventListener("selectstart", e => e.preventDefault())
+document.addEventListener("dragstart", e => e.preventDefault())
 </script>
 </body>
 </html>
