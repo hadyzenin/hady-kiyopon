@@ -34,6 +34,8 @@
   }
   .skorbox small { color:#a1a1b5; display:block; font-size:12px; }
   .skorbox b { font-size:clamp(22px,6vw,28px); }
+  .skorbox b.naik { animation:naik .35s cubic-bezier(.2,1.6,.4,1); color:#fbbf24; }
+  @keyframes naik { 40% { transform:scale(1.25); } }
   #papan {
     position:relative; aspect-ratio:1; border-radius:18px; touch-action:none;
     background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1);
@@ -98,6 +100,7 @@ const token = new URLSearchParams(location.search).get("token")
 const GARIS = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]]
 let papan = Array(9).fill("")
 let skor = 0, selesai = false, bolehMain = false, giliranKita = false
+let botDuluanMain = false, waktuGiliran = 0
 const el = id => document.getElementById(id)
 const tidur = ms => new Promise(r => setTimeout(r, ms))
 
@@ -110,6 +113,15 @@ function gambar(baru = -1, garisMenang = []) {
       (garisMenang.includes(i) ? " menang" : "")
   })
   el("skor").textContent = skor
+}
+
+function tambahSkor(n) {
+  skor = Math.max(0, skor + n)
+  const b = el("skor")
+  b.textContent = skor
+  b.classList.remove("naik")
+  void b.offsetWidth
+  b.classList.add("naik")
 }
 
 function cekMenang(p) {
@@ -152,13 +164,62 @@ function langkahBot() {
   return pilihan[Math.floor(Math.random() * pilihan.length)]
 }
 
+function jumlahAncaman(p, siapa) {
+  let n = 0
+  for (const g of GARIS) {
+    const isi = g.map(i => p[i])
+    if (isi.filter(x => x === siapa).length === 2 && isi.includes("")) n++
+  }
+  return n
+}
+
+function nilaiLangkahKita(i) {
+  let poin = 10
+  const alasan = []
+
+  if (i === 4) { poin += 15; alasan.push("ambil tengah") }
+  else if ([0,2,6,8].includes(i)) { poin += 10; alasan.push("ambil pojok") }
+
+  const blok = GARIS.some(g =>
+    g.includes(i) &&
+    g.filter(j => papan[j] === "O").length === 2 &&
+    g.filter(j => papan[j] === "").length === 1)
+  if (blok) { poin += 40; alasan.push("blok ancaman") }
+
+  let terbaik = Infinity
+  for (let j = 0; j < 9; j++) {
+    if (papan[j]) continue
+    papan[j] = "X"
+    terbaik = Math.min(terbaik, minimax(papan, true, 0))
+    papan[j] = ""
+  }
+  papan[i] = "X"
+  const nilaiKita = minimax(papan, true, 0)
+  const ancaman = jumlahAncaman(papan, "X")
+  papan[i] = ""
+
+  if (nilaiKita === terbaik) { poin += 25; alasan.push("langkah terbaik") }
+  else { poin -= 30; alasan.push("blunder") }
+
+  if (ancaman >= 2) { poin += 80; alasan.push("fork!") }
+  else if (ancaman === 1) { poin += 30; alasan.push("bikin ancaman") }
+
+  const detik = (Date.now() - waktuGiliran) / 1000
+  const bonusCepat = Math.max(0, Math.round(20 - detik * 2))
+  if (bonusCepat > 0) { poin += bonusCepat; alasan.push("cepat") }
+
+  return { poin, alasan }
+}
+
 async function klik(i) {
   if (!bolehMain || selesai || !giliranKita || papan[i]) return
+  const { poin, alasan } = nilaiLangkahKita(i)
   papan[i] = "X"
   giliranKita = false
+  tambahSkor(poin)
   gambar(i)
   if (await periksaAkhir()) return
-  el("status").textContent = "Kiyopon lagi mikir..."
+  el("status").textContent = `${poin >= 0 ? "+" : ""}${poin} (${alasan.join(", ")}). Kiyopon lagi mikir...`
   await tidur(450 + Math.random() * 450)
   if (selesai) return
   const j = langkahBot()
@@ -166,6 +227,7 @@ async function klik(i) {
   gambar(j)
   if (await periksaAkhir()) return
   giliranKita = true
+  waktuGiliran = Date.now()
   el("status").textContent = "Giliran kamu."
 }
 
@@ -177,15 +239,21 @@ async function botDuluan() {
   papan[j] = "O"
   gambar(j)
   giliranKita = true
+  waktuGiliran = Date.now()
   el("status").textContent = "Giliran kamu."
 }
 
 async function periksaAkhir() {
   const hasil = cekMenang(papan)
   if (!hasil) return false
-  if (hasil.siapa === "X") { skor = 500; gambar(-1, hasil.garis); await akhir("Kamu menang.") }
-  else if (hasil.siapa === "O") { skor = 50; gambar(-1, hasil.garis); await akhir("Kiyopon menang.") }
-  else { skor = 200; await akhir("Seri.") }
+  if (hasil.siapa === "X") {
+    const kosong = papan.filter(x => !x).length
+    tambahSkor(300 + kosong * 20 + (botDuluanMain ? 50 : 0))
+    gambar(-1, hasil.garis)
+    await akhir("Kamu menang.")
+  }
+  else if (hasil.siapa === "O") { gambar(-1, hasil.garis); await akhir("Kiyopon menang.") }
+  else { tambahSkor(120); await akhir("Seri.") }
   return true
 }
 
@@ -231,8 +299,10 @@ async function cekToken() {
     el("nyerah").disabled = false
     if (Math.random() < 0.5) {
       giliranKita = true
+      waktuGiliran = Date.now()
       el("status").textContent = "Kamu jalan duluan."
     } else {
+      botDuluanMain = true
       botDuluan()
     }
   } catch {
