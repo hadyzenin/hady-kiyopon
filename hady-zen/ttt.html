@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
-<title>Kiyopon Ttt - hady</title>
+<title>Kiyopon Tic tac toe - hady</title>
 <style>
        * {
     -webkit-user-select:none;
@@ -72,7 +72,7 @@
 <body>
 <div class="wrap">
   <div class="atas">
-    <h1>Kiyopon <span>Ttt</span></h1>
+    <h1>Kiyopon <span>Tic tac toe</span></h1>
     <div class="skorbox"><small>Skor</small><b id="skor">0</b></div>
   </div>
   <div id="papan">
@@ -184,7 +184,7 @@ async function periksaAkhir() {
   const hasil = cekMenang(papan)
   if (!hasil) return false
   if (hasil.siapa === "X") { skor = 500; gambar(-1, hasil.garis); await akhir("Kamu menang.") }
-  else if (hasil.siapa === "O") { skor = 50; gambar(-1, hasil.garis); await akhir("Bot menang.") }
+  else if (hasil.siapa === "O") { skor = 50; gambar(-1, hasil.garis); await akhir("Kiyopon menang.") }
   else { skor = 200; await akhir("Seri.") }
   return true
 }
