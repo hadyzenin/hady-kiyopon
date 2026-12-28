@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>Kiyopon SOS - hady</title>
+<style>
+       * {
+    -webkit-user-select:none;
+    user-select:none;
+    -webkit-touch-callout:none;
+       }
+    * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',sans-serif; -webkit-tap-highlight-color:transparent; }
+  html { -webkit-text-size-adjust:100%; }
+  body {
+    width:100%; min-height:100dvh; overflow-x:hidden; color:#fff;
+    display:flex; justify-content:center; padding:clamp(18px,5vw,36px) 0;
+    background:
+      radial-gradient(circle at 15% 10%, rgba(124,58,237,.45), transparent 40%),
+      radial-gradient(circle at 85% 90%, rgba(236,72,153,.35), transparent 40%),
+      #0b0b14;
+  }
+  .wrap { width:min(100% - 32px, 440px); }
+  .atas { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:16px; gap:12px; }
+  h1 { font-size:clamp(25px,7vw,34px); }
+  h1 span {
+    background:linear-gradient(90deg,#a78bfa,#f472b6,#fbbf24);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+  }
+  .skorbox {
+    text-align:right; padding:8px 16px; border-radius:14px;
+    background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1);
+    backdrop-filter:blur(8px);
+  }
+  .skorbox small { color:#a1a1b5; display:block; font-size:12px; }
+  .skorbox b { font-size:clamp(22px,6vw,28px); }
+  .skorbox b.naik { animation:naik .35s cubic-bezier(.2,1.6,.4,1); color:#fbbf24; }
+  @keyframes naik { 40% { transform:scale(1.25); } }
+  .poin { display:flex; gap:10px; margin-bottom:12px; }
+  .poin div {
+    flex:1; text-align:center; padding:8px; border-radius:14px;
+    background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1);
+    backdrop-filter:blur(8px); font-size:14px; color:#a1a1b5;
+  }
+  .poin b { color:#fff; font-size:18px; }
+  .poin .aktif { border-color:rgba(251,191,36,.7); color:#fbbf24; }
+  #papan {
+    position:relative; aspect-ratio:1; border-radius:18px; touch-action:none;
+    background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1);
+    backdrop-filter:blur(8px); box-shadow:0 18px 45px rgba(0,0,0,.45);
+  }
+  .latar {
+    position:absolute; inset:10px; display:grid; gap:8px;
+    grid-template-columns:repeat(5,1fr); grid-template-rows:repeat(5,1fr);
+  }
+  .sel {
+    border-radius:10px; background:rgba(255,255,255,.06);
+    display:flex; align-items:center; justify-content:center;
+    font-size:clamp(26px,8vw,38px); font-weight:900; cursor:pointer;
+    transition:background .2s; position:relative;
+  }
+  .sel:active { background:rgba(255,255,255,.12); }
+  .sel.s { color:#a78bfa; text-shadow:0 0 18px rgba(167,139,250,.85); }
+  .sel.o { color:#f472b6; text-shadow:0 0 18px rgba(244,114,182,.85); }
+  .sel.isi { animation:muncul .2s cubic-bezier(.2,1.6,.4,1); }
+  .sel.sos {
+    background:linear-gradient(135deg, rgba(251,191,36,.35), rgba(244,114,182,.35));
+    box-shadow:inset 0 0 0 2px rgba(251,191,36,.8);
+  }
+  @keyframes muncul { from { transform:scale(.3); opacity:0; } }
+  .pilih { display:flex; gap:10px; margin-top:12px; }
+  .pilih button {
+    flex:1; padding:14px; border-radius:14px; cursor:pointer;
+    border:1px solid rgba(255,255,255,.15); color:#a1a1b5;
+    background:rgba(255,255,255,.05); font-size:22px; font-weight:900;
+    transition:.2s;
+  }
+  .pilih button.aktif-s {
+    color:#fff; border-color:rgba(167,139,250,.8);
+    background:linear-gradient(90deg, rgba(124,58,237,.65), rgba(167,139,250,.45));
+    box-shadow:0 0 18px rgba(124,58,237,.5);
+  }
+  .pilih button.aktif-o {
+    color:#fff; border-color:rgba(244,114,182,.8);
+    background:linear-gradient(90deg, rgba(236,72,153,.65), rgba(244,114,182,.45));
+    box-shadow:0 0 18px rgba(236,72,153,.5);
+  }
+  .pilih button:disabled { opacity:.4; }
+  #status { text-align:center; color:#a1a1b5; margin:16px 0; min-height:22px; font-size:14px; }
+  #nyerah {
+    width:100%; padding:16px; border-radius:14px; cursor:pointer;
+    border:1px solid rgba(244,114,182,.45); color:#fff;
+    background:linear-gradient(90deg, rgba(124,58,237,.55), rgba(236,72,153,.55));
+    font-size:16px; font-weight:bold; transition:.2s;
+  }
+  #nyerah:active { transform:scale(.98); }
+  #nyerah:disabled { opacity:.4; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="atas">
+    <h1>Kiyopon <span>SOS</span></h1>
+    <div class="skorbox"><small>Skor</small><b id="skor">0</b></div>
+  </div>
+  <div class="poin">
+    <div id="kotakKita">Kamu<br><b id="poinKita">0</b></div>
+    <div id="kotakBot">Kiyopon<br><b id="poinBot">0</b></div>
+  </div>
+  <div id="papan">
+    <div class="latar"></div>
+  </div>
+  <div class="pilih">
+    <button id="pilihS" class="aktif-s" disabled>S</button>
+    <button id="pilihO" disabled>O</button>
+  </div>
+  <div id="status">Memeriksa link...</div>
+  <button id="nyerah" disabled>Surrender</button>
+</div>
+
+<script>
+const UKURAN = 5
+const latar = document.querySelector(".latar")
+for (let i = 0; i < UKURAN * UKURAN; i++) {
+  const d = document.createElement("div")
+  d.className = "sel"
+  d.onclick = () => klik(i)
+  latar.appendChild(d)
+}
+const selEl = [...latar.children]
+
+let FB = "https://hady-c34e8-default-rtdb.asia-southeast1.firebasedatabase.app"
+const token = new URLSearchParams(location.search).get("token")
+
+let papan = Array(UKURAN * UKURAN).fill("")
+let skor = 0, selesai = false, bolehMain = false, giliranKita = false
+let poinKita = 0, poinBot = 0, huruf = "S", beruntun = 0
+let sosKita = new Set(), sosBot = new Set()
+const el = id => document.getElementById(id)
+const tidur = ms => new Promise(r => setTimeout(r, ms))
+const rc = i => [Math.floor(i / UKURAN), i % UKURAN]
+const idx = (r, c) => r * UKURAN + c
+const diDalam = (r, c) => r >= 0 && r < UKURAN && c >= 0 && c < UKURAN
+
+function gambar(baru = -1) {
+  papan.forEach((isi, i) => {
+    selEl[i].textContent = isi
+    selEl[i].className = "sel" +
+      (isi ? " " + isi.toLowerCase() : "") +
+      (i === baru ? " isi" : "") +
+      (sosKita.has(i) || sosBot.has(i) ? " sos" : "")
+  })
+  el("skor").textContent = skor
+  el("poinKita").textContent = poinKita
+  el("poinBot").textContent = poinBot
+  el("kotakKita").className = giliranKita && !selesai ? "aktif" : ""
+  el("kotakBot").className = !giliranKita && bolehMain && !selesai ? "aktif" : ""
+}
+
+function tambahSkor(n) {
+  skor = Math.max(0, skor + n)
+  const b = el("skor")
+  b.textContent = skor
+  b.classList.remove("naik")
+  void b.offsetWidth
+  b.classList.add("naik")
+}
+
+function cariSos(p, i) {
+  const [r, c] = rc(i)
+  const hasil = []
+  for (const [dr, dc] of [[0,1],[1,0],[1,1],[1,-1]]) {
+    for (let geser = -2; geser <= 0; geser++) {
+      const sel = [0,1,2].map(k => [r + dr * (geser + k), c + dc * (geser + k)])
+      if (!sel.every(([rr, cc]) => diDalam(rr, cc))) continue
+      const isi = sel.map(([rr, cc]) => p[idx(rr, cc)]).join("")
+      if (isi === "SOS") hasil.push(sel.map(([rr, cc]) => idx(rr, cc)))
+    }
+  }
+  return hasil
+}
+
+function papanPenuh() { return papan.every(x => x) }
+
+async function klik(i) {
+  if (!bolehMain || selesai || !giliranKita || papan[i]) return
+  papan[i] = huruf
+  const dapat = cariSos(papan, i)
+  if (dapat.length) {
+    poinKita += dapat.length
+    beruntun++
+    dapat.flat().forEach(j => sosKita.add(j))
+    const poin = dapat.length * 100 + (dapat.length - 1) * 50 + (beruntun - 1) * 50
+    tambahSkor(poin)
+    gambar(i)
+    if (papanPenuh()) return periksaAkhir()
+    el("status").textContent = `SOS! +${poin}, giliran kamu lagi.`
+    return
+  }
+  beruntun = 0
+  giliranKita = false
+  gambar(i)
+  if (papanPenuh()) return periksaAkhir()
+  el("status").textContent = "Kiyopon lagi mikir..."
+  await tidur(500 + Math.random() * 400)
+  await giliranBot()
+}
+
+function nilaiLangkahBot(i, h) {
+  papan[i] = h
+  const dapat = cariSos(papan, i).length
+  let lawanDapat = 0
+  for (let j = 0; j < papan.length; j++) {
+    if (papan[j]) continue
+    for (const hh of ["S", "O"]) {
+      papan[j] = hh
+      lawanDapat = Math.max(lawanDapat, cariSos(papan, j).length)
+      papan[j] = ""
+    }
+  }
+  papan[i] = ""
+  return dapat * 100 - lawanDapat * 60 + Math.random() * 8
+}
+
+async function giliranBot() {
+  while (!selesai && !papanPenuh()) {
+    let terbaik = -Infinity, pilihan = null
+    for (let i = 0; i < papan.length; i++) {
+      if (papan[i]) continue
+      for (const h of ["S", "O"]) {
+        const nilai = nilaiLangkahBot(i, h)
+        if (nilai > terbaik) { terbaik = nilai; pilihan = { i, h } }
+      }
+    }
+    if (Math.random() < 0.2) {
+      const kosong = papan.map((x, i) => x ? -1 : i).filter(i => i >= 0)
+      pilihan = {
+        i: kosong[Math.floor(Math.random() * kosong.length)],
+        h: Math.random() < 0.5 ? "S" : "O"
+      }
+    }
+    papan[pilihan.i] = pilihan.h
+    const dapat = cariSos(papan, pilihan.i)
+    if (dapat.length) {
+      poinBot += dapat.length
+      dapat.flat().forEach(j => sosBot.add(j))
+      gambar(pilihan.i)
+      if (papanPenuh()) return periksaAkhir()
+      el("status").textContent = "Kiyopon dapat SOS, jalan lagi..."
+      await tidur(700)
+      continue
+    }
+    gambar(pilihan.i)
+    break
+  }
+  if (papanPenuh()) return periksaAkhir()
+  giliranKita = true
+  gambar()
+  el("status").textContent = "Giliran kamu."
+}
+
+function periksaAkhir() {
+  if (poinKita > poinBot) { tambahSkor(200); akhir(`Kamu menang ${poinKita}-${poinBot}.`) }
+  else if (poinBot > poinKita) akhir(`Kiyopon menang ${poinBot}-${poinKita}.`)
+  else { tambahSkor(80); akhir(`Seri ${poinKita}-${poinBot}.`) }
+}
+
+async function akhir(pesan) {
+  if (selesai) return
+  selesai = true
+  el("nyerah").disabled = true
+  el("pilihS").disabled = true
+  el("pilihO").disabled = true
+  gambar()
+  el("status").textContent = `${pesan} Skor akhir ${skor}.`
+  try {
+    await fetch(`${FB}/sos/claims.json`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token, skor })
+    })
+  } catch {}
+  history.replaceState(null, "", location.pathname)
+}
+
+el("nyerah").onclick = () => { skor = 0; akhir("Kamu menyerah.") }
+
+function pilihHuruf(h) {
+  huruf = h
+  el("pilihS").className = h === "S" ? "aktif-s" : ""
+  el("pilihO").className = h === "O" ? "aktif-o" : ""
+}
+el("pilihS").onclick = () => pilihHuruf("S")
+el("pilihO").onclick = () => pilihHuruf("O")
+
+async function cekToken() {
+  gambar()
+  try {
+    const config = await fetch("/hady.json").then(r => r.json())
+    if (config.firebase) FB = config.firebase.replace(/\/$/, "")
+  } catch {}
+
+  if (!token) return el("status").textContent = "Link tidak valid, minta link baru di Kiyopon."
+  try {
+    const data = await fetch(`${FB}/sos/tokens/${token}.json`).then(r => r.json())
+    if (!data) return el("status").textContent = "Link sudah di pakai."
+    if (Date.now() > data.exp) return el("status").textContent = "Link sudah expired, minta link baru di Kiyopon."
+    if (data.used) return el("status").textContent = "Link ini sudah dipakai player lain."
+
+    await fetch(`${FB}/sos/tokens/${token}.json`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ used: true, exp: Date.now() + 20 * 60 * 1000 })
+    })
+
+    bolehMain = true
+    el("nyerah").disabled = false
+    el("pilihS").disabled = false
+    el("pilihO").disabled = false
+    if (Math.random() < 0.5) {
+      giliranKita = true
+      gambar()
+      el("status").textContent = "Kamu jalan duluan, pilih S atau O."
+    } else {
+      gambar()
+      el("status").textContent = "Kiyopon jalan duluan..."
+      await tidur(600)
+      await giliranBot()
+    }
+  } catch {
+    el("status").textContent = "Gagal terhubung, coba lagi nanti."
+  }
+}
+
+cekToken()
+  document.addEventListener("copy", e => e.preventDefault())
+  document.addEventListener("contextmenu", e => e.preventDefault())
+  document.addEventListener("selectstart", e => e.preventDefault())
+  document.addEventListener("dragstart", e => e.preventDefault())
+</script>
+</body>
+</html>
