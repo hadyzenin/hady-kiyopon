@@ -5,6 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
 <title>Kiyopon Rps - hady</title>
 <style>
+       * {
+    -webkit-user-select:none;
+    user-select:none;
+    -webkit-touch-callout:none;
+       }
     * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',sans-serif; -webkit-tap-highlight-color:transparent; }
   html { -webkit-text-size-adjust:100%; }
   body {
@@ -210,6 +215,10 @@ tombol.forEach(b => b.onclick = async () => {
 })
 
 cekToken()
+  document.addEventListener("copy", e => e.preventDefault())
+  document.addEventListener("contextmenu", e => e.preventDefault())
+  document.addEventListener("selectstart", e => e.preventDefault())
+  document.addEventListener("dragstart", e => e.preventDefault())
 </script>
 </body>
 </html>
