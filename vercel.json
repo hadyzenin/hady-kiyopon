@@ -3,6 +3,7 @@
     { "source": "/rps", "destination": "hady-zen/rps.html" },
     { "source": "/sdx", "destination": "hady-zen/sdx.html" },
     { "source": "/chess", "destination": "hady-zen/chess.html" },
+    { "source": "/sos", "destination": "hady-zen/sos.html" },
     { "source": "/ttt", "destination": "hady-zen/ttt.html" }
   ]
 }
