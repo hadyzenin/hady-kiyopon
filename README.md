@@ -14,20 +14,12 @@
 
 ---
 
-## 🕹️ Daftar Game
-
-| Game | Route | Cara Main |
-| --- | --- | --- |
-| ✊✌️✋ **RPS** | `/rps` | Batu, gunting, kertas lawan Kiyopon. Menang +100, seri +25, kalah game selesai |
-| 🧩 **SDX** | `/sdx` | Satukan angka yang sama sampai papan penuh. Geser tanpa gabungan kena minus 5% skor |
-| ♟️ **Chess** | `/chess` | Catur lawan Kiyopon. Makan bidak dapat skor, skakmat +1000 |
-
 ## ✨ Fitur
 
 - 🎨 **Tema gelap gradasi** ungu, pink, dan emas di semua halaman
 - 📱 **Responsif** menyesuaikan ukuran HP, tablet, dan PC
 - 🎞️ **Animasi halus**: bidak catur meluncur, ubin SDX bergeser, tangan RPS bergoyang
-- 🔐 **Token sekali pakai** dari Kiyopon, link berlaku 20 menit
+- 🔐 **Token sekali pakai** dari Kiyopon, link berlaku sesuai setingan
 - 🏆 **Claim skor** terkirim ke Firebase dan ditukar Kiyopon jadi yen dan exp
 - 🚫 **Anti copy** teks dan klik kanan dinonaktifkan
 
