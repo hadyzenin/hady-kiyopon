@@ -240,11 +240,11 @@ async function cekToken() {
     if (config.firebase) FB = config.firebase.replace(/\/$/, "")
   } catch {}
 
-  if (!token) return el("status").textContent = "Link tidak valid, minta link baru di bot."
+  if (!token) return el("status").textContent = "Link tidak valid, minta link baru di Kiyopon."
   try {
     const data = await fetch(`${FB}/sdx/tokens/${token}.json`).then(r => r.json())
     if (!data) return el("status").textContent = "Link sudah di pakai."
-    if (Date.now() > data.exp) return el("status").textContent = "Link sudah expired, minta link baru di bot."
+    if (Date.now() > data.exp) return el("status").textContent = "Link sudah expired, minta link baru di Kiyopon."
     if (data.used) return el("status").textContent = "Link ini sudah dipakai player lain."
 
     await fetch(`${FB}/sdx/tokens/${token}.json`, {
