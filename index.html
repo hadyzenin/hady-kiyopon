@@ -2,124 +2,216 @@
 <html lang="id">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Kiyopon Mini Game - hady</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kiyopon V1 — hady</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@800;900&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-       * {
-    -webkit-user-select:none;
-    user-select:none;
-    -webkit-touch-callout:none;
-       }
-    * { margin:0; padding:0; box-sizing:border-box; font-family:'Segoe UI',sans-serif; }
-  html { -webkit-text-size-adjust:100%; }
-  body {
-    width:100%; min-height:100dvh; overflow-x:hidden;
-    color:#fff; padding:clamp(20px,5vw,40px) 0;
-    font-size:clamp(14px,2.5vw,17px);
-    background:
-      radial-gradient(circle at 15% 10%, rgba(124,58,237,.45), transparent 40%),
-      radial-gradient(circle at 85% 90%, rgba(236,72,153,.35), transparent 40%),
-      #0b0b14;
-  }
-  .wrap { width:min(100% - 32px, 880px); margin-inline:auto; }
-  img, canvas, iframe, video { max-width:100%; height:auto; display:block; }
-  h1 { text-align:center; font-size:clamp(28px,7vw,46px); }
-  h1 span {
-    background:linear-gradient(90deg,#a78bfa,#f472b6,#fbbf24);
-    -webkit-background-clip:text; background-clip:text; color:transparent;
-  }
-  .sub { text-align:center; color:#a1a1b5; margin:8px 0 clamp(22px,5vw,32px); }
-  .grid {
-    display:grid; gap:16px;
-    grid-template-columns:repeat(auto-fit, minmax(min(230px,100%), 1fr));
-  }
-  .card {
-    display:block; text-decoration:none; color:#fff;
-    padding:clamp(20px,4vw,26px) clamp(16px,3.5vw,22px);
-    background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1);
-    border-radius:20px; backdrop-filter:blur(8px);
-    transition:.25s; -webkit-tap-highlight-color:transparent;
-  }
-  .card:hover { transform:translateY(-6px); border-color:rgba(255,255,255,.35); background:rgba(255,255,255,.09); }
-  .card:active { transform:scale(.98); }
-  .icon { font-size:clamp(36px,9vw,44px); margin-bottom:14px; }
-  .card h2 { font-size:clamp(19px,4.5vw,21px); margin-bottom:6px; }
-  .card p { color:#a1a1b5; font-size:14px; line-height:1.5; }
-  .tag {
-    display:inline-block; margin-top:16px; padding:5px 12px; font-size:12px;
-    border-radius:999px; background:rgba(167,139,250,.18); color:#c4b5fd;
-  }
-  footer { text-align:center; color:#5c5c70; font-size:13px; margin-top:clamp(26px,6vw,36px); line-height:1.7; }
-  .copyright b {
-    background:linear-gradient(90deg,#a78bfa,#f472b6);
-    -webkit-background-clip:text; background-clip:text; color:transparent;
-  }
-
-  @media (max-width:480px) {
-    .grid { grid-template-columns:1fr; }
-    .card:hover { transform:none; }
-  }
-  @media (min-width:481px) and (max-width:760px) {
-    .grid { grid-template-columns:repeat(2, 1fr); }
-  }
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;
+ -webkit-user-select:none;user-select:none;
+ -webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+body{color:#f1eafd;min-height:100vh;overflow-x:hidden;background:
+ radial-gradient(700px 500px at 10% -5%,#4b1d8f 0%,transparent 60%),
+ radial-gradient(700px 550px at 95% 105%,#6e1445 0%,transparent 60%),
+ linear-gradient(160deg,#1a0b33,#0d0618 55%,#170818)}
+.orb{position:fixed;border-radius:50%;filter:blur(80px);z-index:-1;opacity:.5}
+.orb.a{width:340px;height:340px;background:#7c3aed;top:-130px;left:-110px;
+ animation:drift 11s ease-in-out infinite alternate}
+.orb.b{width:340px;height:340px;background:#db2777;bottom:-140px;right:-110px;
+ animation:drift 13s ease-in-out infinite alternate-reverse}
+@keyframes drift{to{transform:translate(50px,60px) scale(1.15)}}
+.wrap{width:min(560px,100%);margin:auto;
+ padding:46px clamp(14px,4.5vw,20px) 40px;text-align:center}
+.emblem{width:108px;height:108px;margin:0 auto 18px;position:relative;
+ filter:drop-shadow(0 0 26px #a855f755)}
+.emblem .ring{position:absolute;inset:0;border-radius:50%;
+ background:conic-gradient(from 0deg,#a855f7,transparent 30%,#ec4899,transparent 65%,#f59e0b,transparent 90%,#a855f7);
+ -webkit-mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));
+ mask:radial-gradient(farthest-side,transparent calc(100% - 4px),#000 calc(100% - 3px));
+ animation:spin 8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.emblem .hex{position:absolute;inset:12px;display:grid;place-items:center;
+ background:linear-gradient(145deg,#2a1450,#180a2e);
+ clip-path:polygon(50% 0,93% 25%,93% 75%,50% 100%,7% 75%,7% 25%)}
+.emblem .hex b{font-family:'Orbitron',sans-serif;font-size:42px;font-weight:900;
+ background:linear-gradient(180deg,#d8b4fe,#f9a8d4 55%,#fbbf24);
+ -webkit-background-clip:text;background-clip:text;color:transparent}
+.emblem .ver{position:absolute;right:-2px;bottom:6px;font-family:'Orbitron',sans-serif;
+ font-size:11px;font-weight:800;padding:3px 9px;border-radius:99px;color:#fff;
+ background:linear-gradient(90deg,#a855f7,#ec4899)}
+h1{font-family:'Orbitron',sans-serif;font-weight:900;
+ font-size:clamp(32px,11vw,46px);letter-spacing:3px;
+ background:linear-gradient(100deg,#fff 15%,#c4b5fd 38%,#f472b6 62%,#fbbf24 88%);
+ background-size:220% 100%;-webkit-background-clip:text;background-clip:text;
+ color:transparent;animation:shine 5s linear infinite}
+@keyframes shine{to{background-position:-220% 0}}
+.sub{color:#b7a8d9;margin:10px 0 28px;min-height:26px;
+ font-size:clamp(13px,3.8vw,16px)}
+.caret{color:#f472b6;animation:pulse 1s infinite}
+@keyframes pulse{50%{opacity:0}}
+.wa{position:relative;display:flex;align-items:center;gap:14px;overflow:hidden;
+ padding:14px 16px 14px 14px;border-radius:22px;color:#fff;text-decoration:none;
+ text-align:left;border:1px solid #25d36655;
+ background:linear-gradient(120deg,#25d36622,#2a145055 60%,#ffffff08);
+ box-shadow:0 10px 30px #00000055;transition:.25s}
+.wa:active{transform:scale(.98)}
+.wa::after{content:"";position:absolute;top:0;left:-70%;width:40%;height:100%;
+ background:linear-gradient(100deg,transparent,#ffffff2e,transparent);
+ transform:skewX(-20deg);animation:sweep 3.2s ease-in-out infinite}
+@keyframes sweep{55%,100%{left:130%}}
+.wa .ic{flex:none;width:54px;height:54px;border-radius:17px;
+ background:linear-gradient(145deg,#2ee66b,#128c4a);display:grid;place-items:center;
+ box-shadow:0 8px 20px #25d36644,inset 0 1px 0 #ffffff66}
+.wa .ic svg{width:31px;height:31px;fill:#fff}
+.wa b{font-size:clamp(14px,4.2vw,16.5px);display:block;line-height:1.25}
+.wa small{font-size:12px;color:#a9d8bc}
+.wa .arr{margin-left:auto;flex:none;padding:8px 14px;border-radius:99px;
+ background:#25d366;color:#06281a;font-size:12.5px;font-weight:700}
+.row{display:flex;gap:10px;margin-top:12px}
+.soc{flex:1;display:flex;align-items:center;gap:11px;padding:12px 14px;
+ border-radius:20px;color:#fff;text-decoration:none;text-align:left;min-width:0;
+ background:linear-gradient(140deg,#ffffff12,#ffffff04);
+ border:1px solid #c4b5fd2e;transition:.25s}
+.soc:active{transform:scale(.98)}
+.soc .tile{flex:none;width:40px;height:40px;border-radius:13px;
+ display:grid;place-items:center}
+.soc .tile svg{width:22px;height:22px;fill:#fff}
+.soc b{font-size:14px;display:block;line-height:1.2}
+.soc small{font-size:11px;color:#b7a8d9;white-space:nowrap}
+.gh .tile{background:linear-gradient(145deg,#4a3a6b,#1c1233)}
+.tt .tile{background:linear-gradient(145deg,#ec4899,#7c3aed)}
+h2{font-family:'Orbitron',sans-serif;font-size:15px;letter-spacing:2.5px;
+ text-align:left;margin:38px 0 14px;display:flex;align-items:center;gap:12px}
+h2::after{content:"";flex:1;height:1px;
+ background:linear-gradient(90deg,#a855f788,#ec489988,transparent)}
+.game{display:flex;align-items:center;gap:14px;padding:13px 16px 13px 13px;
+ margin-bottom:10px;border-radius:20px;color:inherit;text-decoration:none;
+ text-align:left;background:linear-gradient(140deg,#ffffff12,#ffffff04);
+ border:1px solid #c4b5fd2e;transition:.25s}
+.game:active{transform:scale(.985);border-color:#a855f799}
+.game .tile{flex:none;width:50px;height:50px;border-radius:15px;
+ display:grid;place-items:center;box-shadow:inset 0 1px 0 #ffffff44}
+.game b{display:block;font-size:15.5px}
+.game small{color:#b7a8d9;font-size:12.5px}
+.game .go{margin-left:auto;flex:none;padding:7px 13px;border-radius:99px;
+ background:#7c3aed55;color:#e9d5ff;font-size:12px;font-weight:600}
+.t1{background:linear-gradient(140deg,#5b4a8a,#241547)}
+.t2{background:linear-gradient(140deg,#f59e0b,#b45309)}
+.t3{background:linear-gradient(140deg,#ec4899,#831843)}
+.t4{background:linear-gradient(140deg,#ef4444,#7f1d1d)}
+.t5{background:linear-gradient(140deg,#3b82f6,#1e3a8a)}
+.glyph{font-size:36px;line-height:1;color:#fff;
+ text-shadow:0 3px 10px #00000088}
+.mini{display:grid;grid-template-columns:1fr 1fr;gap:2px;
+ font-family:'Orbitron',sans-serif;font-weight:900;font-size:15px}
+.mini span{background:#00000033;border-radius:4px;width:19px;height:19px;
+ display:grid;place-items:center}
+.mini .x{color:#fff}.mini .o{color:#fbbf24}
+.sos{font-family:'Orbitron',sans-serif;font-weight:900;font-size:15px;
+ color:#fff;letter-spacing:1px;text-shadow:0 2px 8px #00000088}
+.cmds{display:flex;gap:8px;flex-wrap:wrap}
+.cmd{cursor:pointer;border:1px solid #c4b5fd33;color:#f1eafd;
+ padding:8px 15px;border-radius:99px;font-size:14px;
+ background:linear-gradient(120deg,#a855f722,#ec489918)}
+.cmd:active{border-color:#25d366}
+footer{color:#8d7bb5;font-size:13px;margin-top:42px}
+footer b{background:linear-gradient(90deg,#c4b5fd,#f472b6);
+ -webkit-background-clip:text;background-clip:text;color:transparent}
+#toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,70px);
+ background:#241547;border:1px solid #a855f766;color:#fff;padding:10px 18px;
+ border-radius:99px;font-size:14px;transition:.3s;white-space:nowrap;z-index:9}
+#toast.on{transform:translate(-50%,0)}
+@media (max-width:380px){
+ .wa .arr{display:none}
+ .soc small{display:none}
+ .emblem{width:92px;height:92px}
+ .game .tile{width:44px;height:44px}
+ .game .go{display:none}
+}
 </style>
 </head>
 <body>
+<div class="orb a"></div><div class="orb b"></div>
 <div class="wrap">
-  <h1>Kiyopon <span>Games</span></h1>
-  <p class="sub">Mainkan game Kiyopon, kumpulin skor, tuker jadi yen dan exp</p>
+  <div class="emblem"><div class="ring"></div>
+    <div class="hex"><b>K</b></div><div class="ver">V1</div></div>
+  <h1>KIYOPON</h1>
+  <p class="sub"><span id="type"></span><span class="caret">|</span></p>
 
-  <div class="grid">
-    <a class="card" href="/rps">
-      <div class="icon">✊</div>
-      <h2>Rps</h2>
-      <p>Batu, gunting, kertas lawan Kiyopon. Cepet, simpel, nagih.</p>
-      <span class="tag">Main sekarang →</span>
-    </a>
+  <a class="wa" href="https://chat.whatsapp.com/KDw69SJyIrqCjDzJTduLZC?s=cl&p=a&iam=2">
+    <span class="ic"><svg viewBox="0 0 32 32"><path d="M16 3C9.4 3 4 8.3 4 14.9c0 2.6.8 5 2.3 7L4.6 28l6.3-1.6c1.6.9 3.3 1.3 5.1 1.3 6.6 0 12-5.3 12-11.9S22.6 3 16 3zm0 21.7c-1.6 0-3.2-.4-4.6-1.3l-.3-.2-3.4.9.9-3.3-.2-.3c-1-1.5-1.5-3.3-1.5-5.1C6.9 9.7 11 5.7 16 5.7s9.1 4 9.1 9.2-4.1 9.8-9.1 9.8zm5-7.3c-.3-.1-1.6-.8-1.9-.9-.2-.1-.4-.1-.6.1-.2.3-.7.9-.8 1-.1.2-.3.2-.5.1-2.3-1.1-3.8-2.6-4.8-4.3-.1-.2 0-.4.1-.5l.6-.7c.1-.2.1-.3 0-.5l-.9-2.1c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.9.9-1.1 2.2-.2 3.9 1.1 2.2 2.5 3.9 4.6 5.2 1.7 1.1 2.4 1.2 3.2 1 .5-.1 1.6-.7 1.8-1.3.2-.6.2-1.2.1-1.3 0-.1-.2-.2-.5-.3z"/></svg></span>
+    <span><b>Main Kiyopon di grup</b>
+    <small>Gabung grupnya, ketik Kiyopon buat ngobrol</small></span>
+    <span class="arr">Gabung</span>
+  </a>
 
-    <a class="card" href="/sdx">
-      <div class="icon">2️⃣</div>
-      <h2>Slidex</h2>
-      <p>Satuin angka, makin besar angkanya makin besar skornya.</p>
-      <span class="tag">Main sekarang →</span>
+  <div class="row">
+    <a class="soc gh" href="https://github.com/hadyzenin/Kiyopon">
+      <span class="tile"><svg viewBox="0 0 24 24"><path d="M12 .5A11.5 11.5 0 0 0 .5 12a11.5 11.5 0 0 0 7.9 10.9c.6.1.8-.2.8-.6v-2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.6-.3-5.3-1.3-5.3-5.7 0-1.3.4-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0C17.3 4.9 18.3 5.2 18.3 5.2c.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.3 1.7.4.7 1 1.1 2 0 1.5 0 2.7 0 3.1 0 .3.2.7.8.6A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5z"/></svg></span>
+      <span><b>GitHub</b><small>hadyzenin/Kiyopon</small></span>
     </a>
+    <a class="soc tt" href="https://www.tiktok.com/@dyzeeeen">
+      <span class="tile"><svg viewBox="0 0 24 24"><path d="M19.6 6.7a4.8 4.8 0 0 1-3.5-4.2V2h-3.4v13.7a2.9 2.9 0 1 1-2-2.7V9.4a6.3 6.3 0 1 0 5.4 6.3V8.6a8 8 0 0 0 4.6 1.4V6.6c-.4 0-.8 0-1.1.1z"/></svg></span>
+      <span><b>TikTok</b><small>@dyzeeeen</small></span>
+    </a>
+  </div>
 
-    <a class="card" href="/chess">
-      <div class="icon">♟️</div>
-      <h2>Chess</h2>
-      <p>Catur lawan Kiyopon. Satu langkah salah, raja taruhan.</p>
-      <span class="tag">Main sekarang →</span>
-    </a>
-        
-   <a class="card" href="/sos">
-      <div class="icon">🆘️</div>
-      <h2>Sos</h2>
-      <p>Susun S-O-S di papan 5x5. Dapat SOS, dapat giliran lagi.</p>
-      <span class="tag">Main sekarang →</span>
-    </a>
-        
-   <a class="card" href="/ttt">
-      <div class="icon">⭕️</div>
-      <h2>Tic tac toe</h2>
-      <p>X dan O lawan Kiyopon. Jebak dia sebelum dia menjebakmu.</p>
-      <span class="tag">Main sekarang →</span>
-    </a>
+  <h2>🎮 GAME</h2>
+  <a class="game" href="/chess"><span class="tile t1"><span class="glyph">♞</span></span>
+    <span><b>Chess</b><small>Catur lawan Kiyopon</small></span>
+    <span class="go">Main →</span></a>
+  <a class="game" href="/rps"><span class="tile t2"><span class="glyph">✊</span></span>
+    <span><b>Rps</b><small>Batu gunting kertas</small></span>
+    <span class="go">Main →</span></a>
+  <a class="game" href="/ttt"><span class="tile t3"><span class="mini">
+    <span class="x">X</span><span class="o">O</span>
+    <span class="o">O</span><span class="x">X</span></span></span>
+    <span><b>Tic tac toe</b><small>X vs O lawan Kiyopon</small></span>
+    <span class="go">Main →</span></a>
+  <a class="game" href="/sos"><span class="tile t4"><span class="sos">S·O·S</span></span>
+    <span><b>Sos</b><small>Susun S-O-S di papan 5x5</small></span>
+    <span class="go">Main →</span></a>
+  <a class="game" href="/sdx"><span class="tile t5"><span class="glyph"
+    style="font-family:'Orbitron',sans-serif;font-size:28px;font-weight:900">2</span></span>
+    <span><b>Slidex</b><small>Satuin angka, kejar skor</small></span>
+    <span class="go">Main →</span></a>
+
+  <h2>💬 MENU</h2>
+  <p style="color:#b7a8d9;font-size:13px;text-align:left;margin-bottom:12px">
+    Ketuk buat menyalin, tempel di grup nbl.</p>
+  <div class="cmds" id="cmds"></div>
+
+  <footer>© <b>Hady Zen'in</b> · Nebula Dynamics</footer>
 </div>
-      
-  <footer>
-    Link game hanya didapat dari Kiyopon
-    <div class="copyright">© </span> <b>Hady Zen'in</b> • Nebula Dynamics</div>
-  </footer>
-</div>
+<div id="toast"></div>
 
 <script>
-  if (location.search) {
-    document.querySelectorAll(".card").forEach(a => a.href += location.search)
-  }
-  document.addEventListener("copy", e => e.preventDefault())
-  document.addEventListener("contextmenu", e => e.preventDefault())
-  document.addEventListener("selectstart", e => e.preventDefault())
-  document.addEventListener("dragstart", e => e.preventDefault())
+addEventListener("contextmenu",e=>e.preventDefault());
+addEventListener("selectstart",e=>e.preventDefault());
+addEventListener("copy",e=>e.preventDefault());
+
+const teks=["Chatbot for WhatsApp 💜","Di buat oleh hady",
+            "Mainkan game, kumpulin skor 🎮","Tuker jadi yen dan exp ⚡"];
+let i=0,j=0,hapus=false;
+const elType=document.getElementById("type");
+(function ngetik(){
+  const t=teks[i];
+  elType.textContent=t.slice(0,j);
+  if(!hapus && ++j>t.length){hapus=true;return setTimeout(ngetik,1700)}
+  if(hapus && --j===0){hapus=false;i=(i+1)%teks.length}
+  setTimeout(ngetik,hapus?32:62);
+})();
+const perintah=[",menu",",chess",",rps",",ttt",",sos",",sdx","];
+const box=document.getElementById("cmds");
+box.innerHTML=perintah.map(p=>`<button class="cmd">${p}</button>`).join("");
+box.onclick=async e=>{
+  if(!e.target.classList.contains("cmd"))return;
+  await navigator.clipboard.writeText(e.target.textContent);
+  const t=document.getElementById("toast");
+  t.textContent="Disalin: "+e.target.textContent;
+  t.classList.add("on");
+  setTimeout(()=>t.classList.remove("on"),1800);
+};
 </script>
 </body>
 </html>
