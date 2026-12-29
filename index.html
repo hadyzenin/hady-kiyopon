@@ -140,7 +140,7 @@ footer b{background:linear-gradient(90deg,#c4b5fd,#f472b6);
 
   <a class="wa" href="https://chat.whatsapp.com/KDw69SJyIrqCjDzJTduLZC?s=cl&p=a&iam=2">
     <span class="ic"><svg viewBox="0 0 32 32"><path d="M16 3C9.4 3 4 8.3 4 14.9c0 2.6.8 5 2.3 7L4.6 28l6.3-1.6c1.6.9 3.3 1.3 5.1 1.3 6.6 0 12-5.3 12-11.9S22.6 3 16 3zm0 21.7c-1.6 0-3.2-.4-4.6-1.3l-.3-.2-3.4.9.9-3.3-.2-.3c-1-1.5-1.5-3.3-1.5-5.1C6.9 9.7 11 5.7 16 5.7s9.1 4 9.1 9.2-4.1 9.8-9.1 9.8zm5-7.3c-.3-.1-1.6-.8-1.9-.9-.2-.1-.4-.1-.6.1-.2.3-.7.9-.8 1-.1.2-.3.2-.5.1-2.3-1.1-3.8-2.6-4.8-4.3-.1-.2 0-.4.1-.5l.6-.7c.1-.2.1-.3 0-.5l-.9-2.1c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.9.9-1.1 2.2-.2 3.9 1.1 2.2 2.5 3.9 4.6 5.2 1.7 1.1 2.4 1.2 3.2 1 .5-.1 1.6-.7 1.8-1.3.2-.6.2-1.2.1-1.3 0-.1-.2-.2-.5-.3z"/></svg></span>
-    <span><b>Main Kiyopon di grup</b>
+    <span><b>Kiyopon cuma disini</b>
     <small>Gabung grupnya, ketik Kiyopon buat ngobrol</small></span>
     <span class="arr">Gabung</span>
   </a>
@@ -201,7 +201,7 @@ const elType=document.getElementById("type");
   if(hapus && --j===0){hapus=false;i=(i+1)%teks.length}
   setTimeout(ngetik,hapus?32:62);
 })();
-const perintah=[",menu",",chess",",rps",",ttt",",sos",",sdx","];
+const perintah=[",menu",",chess",",rps",",ttt",",sos",",sdx"];
 const box=document.getElementById("cmds");
 box.innerHTML=perintah.map(p=>`<button class="cmd">${p}</button>`).join("");
 box.onclick=async e=>{
